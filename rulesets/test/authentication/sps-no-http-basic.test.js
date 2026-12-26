@@ -27,6 +27,19 @@ describe("sps-no-http-basic", () => {
         await spectral.validateSuccess(spec, ruleName);
     });
 
+    test.each(["Basic", "BASIC"])("%s auth is bad", async (scheme) => {
+        const spec = `
+            openapi: 3.1.0
+            paths: {}
+            components:
+                securitySchemes:
+                    BasicAuth:
+                        type: http
+                        scheme: ${scheme}
+        `;
+        await spectral.validateFailure(spec, ruleName, "Error");
+    });
+
     test("basic auth is bad", async () => {
         const spec = `
         openapi: 3.1.0
@@ -39,5 +52,40 @@ describe("sps-no-http-basic", () => {
     `;
     
         await spectral.validateFailure(spec, ruleName, "Error");
+    });
+});
+
+describe("Swagger 2 HTTP Basic", () => {
+    const spectral = new SpectralTestHarness("src/authentication.ruleset.yml");
+    const ruleName = "sps-no-swagger-http-basic";
+
+    test("rejects Basic security definitions", async () => {
+        const spec = `
+            swagger: '2.0'
+            info:
+                title: Test
+                version: '1.0'
+            paths: {}
+            securityDefinitions:
+                BasicAuth:
+                    type: basic
+        `;
+        await spectral.validateFailure(spec, ruleName, "Error");
+    });
+
+    test("allows non-Basic security definitions", async () => {
+        const spec = `
+            swagger: '2.0'
+            info:
+                title: Test
+                version: '1.0'
+            paths: {}
+            securityDefinitions:
+                Token:
+                    type: apiKey
+                    name: Authorization
+                    in: header
+        `;
+        await spectral.validateSuccess(spec, ruleName);
     });
 });

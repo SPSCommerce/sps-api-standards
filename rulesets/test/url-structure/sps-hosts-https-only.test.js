@@ -59,6 +59,16 @@ describe("sps-hosts-https-only", () => {
         await spectral.validateFailure(spec, ruleName, "Error");
     });
 
+    test.each(["http://localhost.example.net/v1", "http://localhost:4000.example.net/v1", "https:evil"])("rejects %s", async (url) => {
+        const spec = `
+            openapi: 3.1.0
+            paths: {}
+            servers:
+                - url: ${url}
+        `;
+        await spectral.validateFailure(spec, ruleName, "Error");
+    });
+
     test("http is no good for loopback", async () => {
         const spec = `
             openapi: 3.1.0
@@ -71,4 +81,33 @@ describe("sps-hosts-https-only", () => {
         await spectral.validateFailure(spec, ruleName, "Error");
     });
 
+});
+
+describe("Swagger 2 transport schemes", () => {
+    const spectral = new SpectralTestHarness("src/url-structure.ruleset.yml");
+    const ruleName = "sps-swagger-https-only";
+
+    test("rejects http", async () => {
+        const spec = `
+            swagger: '2.0'
+            info:
+                title: Test
+                version: '1.0'
+            paths: {}
+            schemes: [https, http]
+        `;
+        await spectral.validateFailure(spec, ruleName, "Error");
+    });
+
+    test("allows https", async () => {
+        const spec = `
+            swagger: '2.0'
+            info:
+                title: Test
+                version: '1.0'
+            paths: {}
+            schemes: [https]
+        `;
+        await spectral.validateSuccess(spec, ruleName);
+    });
 });
