@@ -87,6 +87,16 @@ describe("sps-hosts-spscommerce-domain", () => {
         await spectral.validateSuccess(spec, ruleName);
     });
 
+    test.each(["https://api.spscommerce.com.example.net", "https://evilapi.spscommerce.com", "http://localhost.example.net"])("rejects misleading host %s", async (url) => {
+        const spec = `
+            openapi: 3.1.0
+            paths: {}
+            servers:
+                - url: ${url}
+        `;
+        await spectral.validateFailure(spec, ruleName, "Warning");
+    });
+
     test("fails with other domain", async () => {
         const spec = `
             openapi: 3.1.0

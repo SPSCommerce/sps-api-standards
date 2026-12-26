@@ -8,4 +8,14 @@ rules:
       field: scheme
       function: pattern
       functionOptions:
-        notMatch: basic
+        notMatch: "/^basic$/i"
+
+  sps-no-swagger-http-basic:
+    description: "Swagger 2 security definitions MUST NOT use HTTP Basic."
+    severity: error
+    formats: [oas2]
+    given: $.securityDefinitions[*].type
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: "/^basic$/i"

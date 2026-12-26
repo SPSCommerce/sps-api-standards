@@ -16,7 +16,16 @@ rules:
     then:
       function: pattern
       functionOptions:
-        match: ^(https:|http://localhost)
+        match: "^https://|^http://localhost(:[0-9]+)?(/|$)"
+  sps-swagger-https-only:
+    message: "Swagger 2 schemes MUST NOT include http."
+    formats: [oas2]
+    severity: error
+    given: $.schemes[*]
+    then:
+      function: pattern
+      functionOptions:
+        notMatch: "^http$"
 
   sps-hosts-lowercase:
     message: "Server URL SHOULD BE lowercase."
@@ -36,7 +45,7 @@ rules:
     then:
       function: pattern
       functionOptions:
-        match: api.spscommerce.com|api.sps-internal.com|localhost
+        match: "^https://([a-z0-9-]+\\.)*api\\.(spscommerce|sps-internal)\\.com(/|$)|^https?://localhost(:[0-9]+)?(/|$)"
 
   sps-path-no-environment:
     message: "API paths MUST NOT indicate environment names."
