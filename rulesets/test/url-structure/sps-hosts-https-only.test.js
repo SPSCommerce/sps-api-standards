@@ -99,6 +99,18 @@ describe("Swagger 2 transport schemes", () => {
         await spectral.validateFailure(spec, ruleName, "Error");
     });
 
+    test.each(["HTTP", "Http"])("rejects %s", async (scheme) => {
+        const spec = `
+            swagger: '2.0'
+            info:
+                title: Test
+                version: '1.0'
+            paths: {}
+            schemes: [${scheme}]
+        `;
+        await spectral.validateFailure(spec, ruleName, "Error");
+    });
+
     test("allows https", async () => {
         const spec = `
             swagger: '2.0'
