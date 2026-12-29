@@ -781,7 +781,7 @@ rules:
     then:
       function: pattern
       functionOptions:
-        notMatch: "^http$"
+        notMatch: "/^http$/i"
   sps-hosts-lowercase:
     message: "Server URL SHOULD BE lowercase."
     formats: [oas3]
